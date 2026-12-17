@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tứ trụ Hàng không Quân sự Nga</title>
+<style>
+:root{
+  --bg:#050a12; --panel:rgba(10,19,33,.78); --line:rgba(80,180,255,.18);
+  --ac:#38bdf8; --warm:#ffab6b; --txt:#dceaf7; --dim:#7590ab;
+  --mono:ui-monospace,"Cascadia Code","SF Mono",Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--txt);font:14px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+.app{display:grid;grid-template-columns:310px 1fr 300px;grid-template-rows:58px 1fr;height:100vh;height:100dvh}
+header{grid-column:1/-1;display:flex;align-items:center;gap:18px;padding:0 16px;border-bottom:1px solid var(--line);background:rgba(5,10,18,.95)}
+.logo{font:600 11px var(--mono);letter-spacing:.22em;color:var(--ac);white-space:nowrap}
+.logo b{display:block;font-size:14px;color:var(--txt);letter-spacing:.08em}
+nav{display:flex;gap:6px;margin-left:auto;overflow-x:auto}
+nav button{background:transparent;border:1px solid var(--line);color:var(--dim);padding:8px 14px;border-radius:6px;cursor:pointer;font:600 12px var(--mono);letter-spacing:.08em;white-space:nowrap;transition:.2s}
+nav button:hover{color:var(--txt);border-color:var(--ac)}
+nav button.on{color:#041018;background:var(--ac);border-color:var(--ac);box-shadow:0 0 18px rgba(56,189,248,.5)}
+aside{padding:14px;overflow-y:auto;background:var(--panel);scrollbar-width:thin;scrollbar-color:#1c3852 transparent}
+aside.left{border-right:1px solid var(--line)} aside.right{border-left:1px solid var(--line)}
+.lab{font:600 10px var(--mono);letter-spacing:.22em;color:var(--dim);margin:18px 0 8px}
+.lab:first-child{margin-top:0}
+.holo{position:relative;border:1px solid rgba(56,189,248,.45);border-radius:10px;overflow:hidden;background:#06111f;aspect-ratio:4/3;box-shadow:0 0 24px rgba(56,189,248,.15),inset 0 0 40px rgba(56,189,248,.08)}
+.holo img{width:100%;height:100%;object-fit:cover;display:block}
+.holo:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,rgba(56,189,248,.045) 3px 4px)}
+.holo .scan{position:absolute;left:0;right:0;height:60px;pointer-events:none;background:linear-gradient(transparent,rgba(56,189,248,.14),transparent);animation:scan 4s linear infinite}
+@keyframes scan{from{top:-60px}to{top:100%}}
+.holo .tag{position:absolute;left:8px;top:6px;z-index:2;font:600 10px var(--mono);letter-spacing:.16em;color:var(--warm)}
+.photoBtns{display:flex;gap:6px;margin-top:8px}
+.btn{flex:1;background:rgba(56,189,248,.07);border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:7px;cursor:pointer;font-size:12px;transition:.2s}
+.btn:hover{border-color:var(--ac)} .btn.on{background:rgba(56,189,248,.25);border-color:var(--ac)}
+h1{font-size:23px;line-height:1.2;margin-top:14px}
+.role{color:var(--warm);font-size:12px;margin-top:3px}
+.desc{color:var(--dim);font-size:13px;margin-top:10px}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.spec{border:1px solid var(--line);border-radius:8px;padding:9px;background:rgba(3,10,19,.55)}
+.spec small{display:block;color:var(--dim);font-size:11px}
+.spec b{font:600 14px var(--mono);color:var(--ac)}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.kv span:first-child{color:var(--dim)} .kv span:last-child{text-align:right}
+main{position:relative;min-width:0;min-height:0;background:radial-gradient(ellipse at 50% 45%,#0b1c31 0%,#050a12 70%);overflow:hidden}
+#view,#view canvas{position:absolute;inset:0}
+.hud{position:absolute;pointer-events:none;font:10px var(--mono);letter-spacing:.16em;color:rgba(56,189,248,.7);z-index:2}
+.hud.tl{left:16px;top:14px}.hud.tr{right:16px;top:14px;text-align:right}
+.corner{position:absolute;width:26px;height:26px;border:1px solid rgba(56,189,248,.5);pointer-events:none;z-index:2}
+.c1{left:8px;top:8px;border-right:0;border-bottom:0}.c2{right:8px;top:8px;border-left:0;border-bottom:0}
+.c3{left:8px;bottom:8px;border-right:0;border-top:0}.c4{right:8px;bottom:8px;border-left:0;border-top:0}
+.tools{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;width:min(560px,calc(100% - 24px));display:flex;flex-direction:column;gap:7px}
+.tools .row{display:flex;gap:6px}
+.tools .btn{background:rgba(6,15,27,.85);backdrop-filter:blur(8px);font-size:11px;padding:8px 4px}
+.sweep{display:none;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:rgba(6,15,27,.85);font:11px var(--mono)}
+.sweep input{flex:1;accent-color:var(--warm)}
+.sweep output{color:var(--warm);width:34px;text-align:right}
+.pin{pointer-events:auto;width:30px;height:30px;border-radius:50%;border:0;background:transparent;cursor:pointer;position:relative;display:grid;place-items:center}
+.pin i{width:11px;height:11px;border-radius:50%;background:var(--warm);box-shadow:0 0 8px 3px rgba(255,171,107,.75);transition:.2s}
+.pin:before{content:"";position:absolute;inset:3px;border-radius:50%;border:1.5px solid var(--warm);animation:ping 1.8s ease-out infinite}
+@keyframes ping{from{transform:scale(.45);opacity:1}to{transform:scale(1.35);opacity:0}}
+.pin span{position:absolute;left:28px;white-space:nowrap;font:600 10px var(--mono);padding:3px 7px;border-radius:4px;background:rgba(4,12,22,.92);border:1px solid rgba(255,171,107,.5);color:var(--warm);opacity:0;pointer-events:none;transition:.15s}
+.pin:hover span,.pin.on span{opacity:1}
+.pin.on i{background:#fff;box-shadow:0 0 12px 6px rgba(56,189,248,.9)}
+.pin.on:before{border-color:var(--ac)}
+.pin.dim{opacity:.3}
+.wp{width:100%;text-align:left;background:rgba(3,10,19,.55);border:1px solid var(--line);border-left:3px solid var(--warm);border-radius:8px;color:var(--txt);padding:10px;margin-bottom:8px;cursor:pointer;transition:.2s}
+.wp:hover,.wp.on{border-color:var(--ac);border-left-color:var(--ac);background:rgba(56,189,248,.11);transform:translateX(-2px)}
+.wp b{display:block;font:600 13px var(--mono)} .wp small{color:var(--dim);font-size:11px}
+.note{font-size:11px;color:var(--dim);margin-top:12px}
+.modal{position:fixed;z-index:30;right:316px;top:74px;width:370px;max-height:calc(100dvh - 92px);overflow-y:auto;background:rgba(8,20,36,.76);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border:1px solid rgba(120,200,255,.35);border-radius:14px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 30px rgba(56,189,248,.14);opacity:0;visibility:hidden;transform:translateY(10px);transition:.25s}
+.modal.open{opacity:1;visibility:visible;transform:none}
+.modal .x{position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--txt);cursor:pointer}
+.modal .x:hover{border-color:var(--warm);color:var(--warm)}
+.modal h2{font-size:20px;margin-right:38px}
+.modal .type{color:var(--warm);font-size:12px;margin:3px 0 12px}
+.sec{border-top:1px solid var(--line);padding-top:11px;margin-top:11px}
+.sec h4{font:600 10px var(--mono);letter-spacing:.2em;color:var(--ac);margin-bottom:5px}
+.sec p{font-size:13px}
+.big{font:600 24px var(--mono);color:var(--txt)}
+.bar{height:5px;background:rgba(56,189,248,.12);border-radius:9px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--warm));border-radius:9px}
+#loading{position:absolute;inset:0;display:grid;place-items:center;z-index:10;text-align:center;padding:30px;font:12px var(--mono);letter-spacing:.14em;color:var(--ac)}
+@media(max-width:1200px){.app{grid-template-columns:270px 1fr 260px}.modal{right:276px}}
+@media(max-width:900px){
+  body{overflow:auto}
+  .app{display:flex;flex-direction:column;height:auto}
+  header{flex-direction:column;align-items:stretch;gap:8px;padding:10px;position:sticky;top:0;z-index:20}
+  nav{margin:0}
+  main{height:62vh;order:1}
+  aside.right{order:2;border:0} aside.left{order:3;border:0}
+  .holo{max-width:460px}
+  .modal{left:10px;right:10px;width:auto;top:auto;bottom:10px;max-height:65dvh}
+}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">BẢO TÀNG 3D // HUD<b>TỨ TRỤ HÀNG KHÔNG QUÂN SỰ NGA</b></div>
+    <nav id="nav"></nav>
+  </header>
+  <aside class="left">
+    <div class="lab">GƯƠNG MẶT ĐẠI DIỆN</div>
+    <div class="holo">
+      <span class="tag" id="holoTag"></span>
+      <img id="photo" alt="Ảnh máy bay đại diện">
+      <div class="scan"></div>
+    </div>
+    <div class="photoBtns">
+      <button class="btn" id="pickBtn">📷 Thay bằng ảnh từ máy</button>
+      <button class="btn" id="resetBtn" style="flex:0 0 auto">Đặt lại</button>
+      <input type="file" id="file" accept="image/*" hidden>
+    </div>
+    <h1 id="name"></h1>
+    <div class="role" id="role"></div>
+    <p class="desc" id="desc"></p>
+    <div class="lab">THÔNG SỐ CỐT LÕI</div>
+    <div class="specs" id="specs"></div>
+    <div class="lab">HỒ SƠ</div>
+    <div id="profile"></div>
+  </aside>
+  <main>
+    <div id="view"></div>
+    <div id="loading">ĐANG KHỞI ĐỘNG HỆ THỐNG 3D…</div>
+    <div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+    <div class="hud tl" id="hudL"></div>
+    <div class="hud tr" id="hudR"></div>
+    <div class="tools">
+      <label class="sweep" id="sweepBox">GÓC CỤP CÁNH
+        <input type="range" id="sweep" min="20" max="65" value="20"><output id="sweepOut">20°</output>
+      </label>
+      <div class="row">
+        <button class="btn on" id="tRotate">⟳ Tự xoay</button>
+        <button class="btn" id="tXray">◎ X-quang</button>
+        <button class="btn" id="tWire">▦ Khung lưới</button>
+        <button class="btn on" id="tPins">◉ Hotspot</button>
+        <button class="btn" id="tReset">⌖ Góc gốc</button>
+      </div>
+    </div>
+  </main>
+  <aside class="right">
+    <div class="lab">VŨ KHÍ & TRANG BỊ</div>
+    <div id="weapons"></div>
+    <p class="note">Số liệu tổng hợp từ nguồn công khai, mang tính xấp xỉ. Nhiều thông số là công bố của Nga hoặc ước tính của giới phân tích, chưa được kiểm chứng độc lập. Mô hình 3D là bản dựng hình học cách điệu.</p>
+  </aside>
+</div>
+<div class="modal" id="modal" role="dialog">
+  <button class="x" id="closeModal" aria-label="Đóng">✕</button>
+  <div id="modalBody"></div>
+</div>
+
+<script>
+window.addEventListener('error', e => {
+  const l = document.getElementById('loading');
+  if (l && e.target && e.target.tagName === 'SCRIPT') l.textContent = 'Không tải được Three.js. Hãy kiểm tra kết nối internet rồi tải lại trang.';
+}, true);
+setTimeout(() => {
+  const l = document.getElementById('loading');
+  if (l && !window.__ready) l.textContent = 'Three.js tải lâu hơn bình thường. Cần có internet để tải thư viện từ cdn.jsdelivr.net.';
+}, 12000);
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ====================== DỮ LIỆU ====================== */
+// w(tên, loại, tầm, tầm_km_cho_thanh, đầu đạn, tốc độ, mục tiêu, phạm vi, vị trí, [hotspots], kiểu mô hình)
+const W = (name,type,range,km,warhead,speed,target,scope,mount,pts,model) => ({name,type,range,km,warhead,speed,target,scope,mount,pts,model});
+const DATA = [
+{ id:'su57', brand:'SUKHOI', code:'Su', name:'Su-57 “Felon”', role:'Tiêm kích tàng hình đa nhiệm thế hệ 5',
+  desc:'Thiết kế thân nâng rộng, cánh mũi động LEVCON, hai động cơ đặt cách xa nhau và hai khoang vũ khí chính nối tiếp giữa hai động cơ.',
+  specs:['~Mach 2.0','~20.000 m','~3.500 km','~10.000 kg'],
+  profile:[['Cục thiết kế','Sukhoi (thành lập 1939)'],['Bay lần đầu','29/01/2010'],['Biên chế','12/2020'],['Tổ lái','1'],['Dài / Sải cánh','20,1 m / 14,1 m'],['Động cơ','2 × AL-41F1']],
+  weapons:[
+   W('R-77M','Tên lửa không đối không tầm xa','~190 km',190,'Nổ mảnh, ~22 kg; ngòi nổ cận đích','~Mach 4–5','Tiêm kích, máy bay cảnh báo sớm','Diệt một mục tiêu trên không','Khoang bụng trước',[[-.55,-.75,2.6],[.55,-.75,2.6]],'aam'),
+   W('R-74M2','Tên lửa không đối không tầm gần, dẫn hồng ngoại','~40 km',40,'Thanh nổ / nổ mảnh, ~8 kg','~Mach 2,5','Không chiến quần vòng','Diệt một mục tiêu trên không','Khoang hông dưới gốc cánh',[[-3.55,-.55,.6],[3.55,-.55,.6]],'aam'),
+   W('R-37M','Tên lửa không đối không tầm rất xa','~300–400 km',350,'Nổ mảnh, ~60 kg','~Mach 6','AWACS, máy bay tiếp dầu, oanh tạc cơ','Ngăn chặn từ ngoài tầm phòng thủ','Giá treo ngoài dưới cánh (cấu hình không tối ưu tàng hình)',[[-5.3,-.65,-2.3],[5.3,-.65,-2.3]],'aam'),
+   W('Kh-59MK2','Tên lửa hành trình không đối đất, giảm bộc lộ radar','~290 km',290,'Xuyên phá hoặc chùm, ~310 kg','Cận âm, ~Mach 0,8','Sở chỉ huy, công trình kiên cố','Tấn công chính xác mục tiêu điểm','Khoang bụng sau',[[-.55,-.75,-2.2],[.55,-.75,-2.2]],'cruise'),
+   W('Kh-58UShK','Tên lửa chống radar','~245 km',245,'Nổ mảnh, ~149 kg','~Mach 3,5–4','Đài radar phòng không','Chế áp phòng không (SEAD)','Khoang bụng chính',[[0,-.8,.2]],'cruise')
+  ]},
+{ id:'mig31', brand:'MIKOYAN', code:'MiG', name:'MiG-31BM “Foxhound”', role:'Tiêm kích đánh chặn siêu thanh',
+  desc:'Phát triển từ MiG-25 để bảo vệ vùng trời Bắc Cực rộng lớn. Cửa hút gió hộp khổng lồ, buồng lái hai chỗ và radar mảng pha Zaslon.',
+  specs:['~Mach 2,83','~20.600 m','~3.000 km','~9.000 kg'],
+  profile:[['Cục thiết kế','Mikoyan-Gurevich (1939)'],['Bay lần đầu','16/09/1975 (nguyên mẫu)'],['Biên chế','1981; bản BM từ ~2008'],['Tổ lái','2'],['Dài / Sải cánh','22,7 m / 13,5 m'],['Động cơ','2 × D-30F6']],
+  weapons:[
+   W('R-37M','Tên lửa không đối không tầm rất xa','~300–400 km',350,'Nổ mảnh, ~60 kg','~Mach 6','AWACS, máy bay tiếp dầu, oanh tạc cơ','Ngăn chặn từ ngoài tầm phòng thủ','Giá treo bụng',[[-.65,-1.35,1.5],[.65,-1.35,1.5]],'aam'),
+   W('R-33','Tên lửa không đối không tầm xa','~120–160 km',150,'Nổ mảnh, ~47 kg','~Mach 4,5','Oanh tạc cơ, tên lửa hành trình','Đánh chặn mục tiêu trên không','Hốc bán chìm dưới bụng',[[-.65,-1.35,-2.6],[.65,-1.35,-2.6]],'aam'),
+   W('R-77-1','Tên lửa không đối không, radar chủ động','~110 km',110,'Thanh nổ / nổ mảnh, ~22 kg','~Mach 4','Tiêm kích','Diệt một mục tiêu trên không','Giá treo dưới cánh trong',[[-3.6,-.3,-2.2],[3.6,-.3,-2.2]],'aam'),
+   W('R-73','Tên lửa không đối không tầm gần, dẫn hồng ngoại','~30 km',30,'Thanh nổ, ~7,4 kg','~Mach 2,5','Không chiến tầm gần','Diệt một mục tiêu trên không','Giá treo dưới cánh ngoài',[[-4.9,-.25,-3],[4.9,-.25,-3]],'aam'),
+   W('GSh-6-23M','Pháo tự động 6 nòng 23 mm','~2 km',2,'Đạn nổ phá / xuyên 23 mm, 260 viên','Tới ~9.000 phát/phút','Mục tiêu trên không cự ly gần','Hỏa lực tầm rất gần','Hông phải thân',[[1.95,-.85,-.6]],null),
+   W('Kh-47M2 Kinzhal','Tên lửa đạn đạo phóng từ trên không (chỉ MiG-31K/I, bản BM không mang)','~1.500–2.000 km (Nga công bố)',2000,'Thông thường ~480 kg hoặc hạt nhân; phá hủy bằng nổ kết hợp động năng','Tới ~Mach 10 (Nga công bố)','Hạ tầng, sở chỉ huy, tàu lớn','Tấn công chiến dịch và chiến lược','Giá treo giữa bụng (biến thể MiG-31K/I)',[[0,-1.55,-.5]],'ballistic')
+  ]},
+{ id:'tu160', brand:'TUPOLEV', code:'Tu', name:'Tu-160M “Blackjack”', role:'Oanh tạc cơ chiến lược siêu thanh, cánh cụp cánh xòe',
+  desc:'Máy bay chiến đấu cánh cụp cánh xòe lớn nhất thế giới, biệt danh “Thiên nga trắng”. Kéo thanh trượt bên dưới để đổi góc cụp cánh từ 20° đến 65°.',
+  specs:['~Mach 2,05','~16.000 m','~12.300 km','~40.000 kg'],
+  profile:[['Cục thiết kế','Tupolev (1922)'],['Bay lần đầu','18/12/1981'],['Biên chế','1987; bản M hiện đại hóa'],['Tổ lái','4'],['Dài / Sải cánh','54,1 m / 55,7–35,6 m'],['Động cơ','4 × NK-32']],
+  weapons:[
+   W('Kh-101','Tên lửa hành trình chiến lược, đầu đạn thông thường','~2.500–4.500 km',4500,'Nổ phá / xuyên, ~400–450 kg','Cận âm, ~Mach 0,6–0,78','Hạ tầng, căn cứ, mục tiêu cố định','Tấn công chính xác tầm liên vùng','Ổ xoay trong khoang bụng trước',[[0,-2.5,5]],'cruise'),
+   W('Kh-102','Tên lửa hành trình chiến lược, biến thể hạt nhân','~2.500–5.000 km',5000,'Hạt nhân, ước tính ~250 kt','Cận âm, ~Mach 0,6–0,78','Mục tiêu chiến lược','Răn đe chiến lược, hủy diệt diện rộng','Ổ xoay trong khoang bụng sau',[[0,-2.5,-5]],'cruise'),
+   W('Kh-555','Tên lửa hành trình, phát triển từ Kh-55','~2.500–3.500 km',3500,'Thông thường, ~400 kg, có tùy chọn đầu đạn chùm','Cận âm, ~Mach 0,77','Mục tiêu cố định trên bộ','Tấn công tầm xa','Khoang vũ khí trước',[[0,-2.5,8]],'cruise'),
+   W('Kh-15','Tên lửa tấn công tầm ngắn (lịch sử)','~300 km',300,'Hạt nhân hoặc thông thường ~150 kg','~Mach 5','Radar, căn cứ phòng không','Mở đường xuyên phòng không','Khoang vũ khí sau',[[0,-2.5,-8]],'aam')
+  ]},
+{ id:'il76', brand:'ILYUSHIN', code:'Il', name:'Il-76MD-90A', role:'Máy bay vận tải quân sự hạng nặng',
+  desc:'Bản hiện đại hóa sâu của Il-76 với cánh mới, động cơ PS-90A-76 và buồng lái kính. Khung Il-76 cũng là nền tảng cho máy bay cảnh báo sớm A-50 và A-100.',
+  specs:['~900 km/h','~12.100 m','~5.000 km (52 t hàng)','~60.000 kg'],
+  profile:[['Cục thiết kế','Ilyushin (1933)'],['Bay lần đầu','22/09/2012 (bản 90A)'],['Gốc Il-76','Bay lần đầu 25/03/1971'],['Tổ lái','~5–6'],['Dài / Sải cánh','46,6 m / 50,5 m'],['Động cơ','4 × PS-90A-76']],
+  weapons:[
+   W('Tổ hợp tác chiến điện tử tự vệ','Cảnh báo và gây nhiễu','Không phải vũ khí tấn công',0,'Không có đầu đạn; cảnh báo chiếu xạ radar, cảnh báo tên lửa, gây nhiễu tùy cấu hình','Phản ứng trong vài giây','Radar và tên lửa đối phương','Bảo vệ chính máy bay','Mũi và thân trước',[[0,-1.6,19.5]],null),
+   W('Bộ phóng mồi bẫy','Pháo sáng và nhiễu xạ (chaff)','Vài trăm mét quanh máy bay',1,'Pháo sáng hồng ngoại, dải kim loại phản xạ radar','Phóng theo loạt','Tên lửa dẫn hồng ngoại / radar','Tự vệ cự ly gần','Ụ càng đáp hai bên thân',[[-3.6,-2.2,-1],[3.6,-2.2,-1]],null),
+   W('Đổ bộ đường không','Hệ thống thả lính dù','Theo bán kính bay của máy bay',5000,'Không có đầu đạn; tới ~126 lính dù mỗi chuyến','Thả ở ~260–400 km/h','Chiếm lĩnh khu vực, tăng viện nhanh','Cỡ một đại đội tăng cường','Cửa hông và cửa sau',[[-2.6,-.2,-9],[2.6,-.2,-9]],null),
+   W('Thả xe BMD-4M','Thả dù khí tài hạng nặng','Theo bán kính bay của máy bay',5000,'BMD-4M mang pháo 100 mm và 30 mm; ~13,5 t mỗi xe','Thả ở ~260–400 km/h','Trang bị cơ giới cho quân dù','Tới ~3 xe mỗi chuyến tùy cấu hình','Ramp hàng phía sau',[[0,-1.3,-15.5]],null),
+   W('Nền tảng A-50 / A-100','Cảnh báo sớm và chỉ huy trên không (biến thể)','Radar phát hiện ~400–600 km',600,'Không có đầu đạn; radar trong đĩa xoay trên lưng','Tuần tiễu ~750–800 km/h','Máy bay, tên lửa hành trình, tàu','Chỉ huy không chiến cấp chiến dịch','Lưng thân (chỉ có trên A-50/A-100)',[[0,3.2,-3]],'radome')
+  ]}
+];
+
+/* ====================== ẢNH PLACEHOLDER (SVG) ====================== */
+const SIL = { // nửa phải hình chiếu bằng, tự lấy đối xứng
+ su57:[[0,-118],[7,-95],[10,-60],[28,-38],[30,-25],[96,28],[97,48],[40,42],[38,58],[66,84],[66,98],[32,92],[26,100],[14,100],[10,84],[4,84],[3,108],[0,110]],
+ mig31:[[0,-122],[6,-90],[10,-58],[26,-50],[27,-5],[82,42],[83,66],[28,48],[28,66],[58,94],[58,108],[24,100],[22,112],[5,112],[0,100]],
+ tu160:[[0,-125],[7,-100],[10,-55],[20,-12],[42,8],[130,48],[131,60],[46,48],[34,62],[34,78],[10,82],[8,94],[48,112],[48,121],[6,114],[0,122]],
+ il76:[[0,-115],[12,-103],[14,-28],[52,-12],[53,-34],[61,-34],[63,-7],[90,7],[91,-15],[99,-15],[101,13],[132,30],[133,44],[60,24],[14,14],[12,82],[52,103],[52,116],[7,108],[0,116]]
+};
+function placeholder(d){
+  const r=SIL[d.id], pts=r.concat(r.slice(1,-1).reverse().map(([x,y])=>[-x,y]))
+    .map(([x,y])=>`${200+x*.95},${152+y*.95}`).join(' ');
+  const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><radialGradient id="g"><stop offset="0" stop-color="#0d2b49"/><stop offset="1" stop-color="#040c17"/></radialGradient><linearGradient id="f" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8" stop-opacity=".55"/><stop offset="1" stop-color="#38bdf8" stop-opacity=".12"/></linearGradient></defs><rect width="400" height="300" fill="url(#g)"/><g fill="none" stroke="#38bdf8" stroke-opacity=".2"><circle cx="200" cy="150" r="60"/><circle cx="200" cy="150" r="105"/><circle cx="200" cy="150" r="140"/><path d="M200 0V300M0 150H400"/></g><polygon points="${pts}" fill="url(#f)" stroke="#7dd3fc" stroke-width="1.6" stroke-linejoin="round"/><text x="388" y="288" text-anchor="end" font-family="monospace" font-size="11" fill="#ffab6b">${d.name.replace(/[“”]/g,'')}</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+}
+
+/* ====================== SCENE ====================== */
+const view=document.getElementById('view');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+view.appendChild(renderer.domElement);
+const labels=new CSS2DRenderer();
+Object.assign(labels.domElement.style,{position:'absolute',inset:'0',pointerEvents:'none'});
+view.appendChild(labels.domElement);
+
+const scene=new THREE.Scene();
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer),.04).texture;
+const camera=new THREE.PerspectiveCamera(38,1,.1,300);
+const controls=new OrbitControls(camera,renderer.domElement);
+Object.assign(controls,{enableDamping:true,dampingFactor:.07,minDistance:5,maxDistance:65,autoRotate:true,autoRotateSpeed:.7});
+scene.add(new THREE.HemisphereLight(0xbfe3ff,0x0a1422,1.1));
+const key=new THREE.DirectionalLight(0xffffff,2.4); key.position.set(10,18,12); scene.add(key);
+const rim=new THREE.DirectionalLight(0x38bdf8,2.2); rim.position.set(-14,4,-14); scene.add(rim);
+const warm=new THREE.DirectionalLight(0xffab6b,.8); warm.position.set(14,-6,-8); scene.add(warm);
+
+// sàn radar
+const radar=new THREE.Group(); radar.position.y=-4.2; scene.add(radar);
+const lineMat=new THREE.LineBasicMaterial({color:0x38bdf8,transparent:true,opacity:.2});
+for(const r of [4,8,12,16]){
+  const p=[];for(let i=0;i<=96;i++){const a=i/96*Math.PI*2;p.push(new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r))}
+  radar.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p),lineMat));
+}
+for(let i=0;i<12;i++){const a=i/12*Math.PI*2;
+  radar.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(Math.cos(a)*16,0,Math.sin(a)*16)]),lineMat));}
+const beam=new THREE.Mesh(new THREE.CircleGeometry(16,48,0,.55),new THREE.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:.07,side:THREE.DoubleSide,depthWrite:false}));
+beam.rotation.x=-Math.PI/2; radar.add(beam);
+
+/* ====================== VẬT LIỆU ====================== */
+const std=(color,m=.55,r=.4,o={})=>new THREE.MeshStandardMaterial({color,metalness:m,roughness:r,side:THREE.DoubleSide,...o});
+let M={}, glows=[], wingPivots=[];
+function makeMats(skin,dark){
+  M={ skin:std(skin), dark:std(dark,.6,.45), black:std(0x080b10,.3,.7),
+      glass:std(0x0c2c40,.95,.08,{emissive:0x06374f,emissiveIntensity:.6}),
+      metal:std(0x6d7580,.95,.3),
+      glow:new THREE.MeshBasicMaterial({color:0xff8a3d,transparent:true,opacity:.9,side:THREE.DoubleSide}) };
+}
+
+/* ====================== HÌNH HỌC ====================== */
+function gridGeo(rings){
+  const n=rings[0].length, pos=[], idx=[];
+  rings.forEach(r=>r.forEach(p=>pos.push(...p)));
+  for(let i=0;i<rings.length-1;i++) for(let j=0;j<n;j++){
+    const a=i*n+j,b=i*n+(j+1)%n,c=a+n,d=b+n; idx.push(a,c,b,b,c,d);
+  }
+  for(const k of [0,rings.length-1]){
+    const r=rings[k], c=[0,1,2].map(q=>r.reduce((s,p)=>s+p[q],0)/n), base=pos.length/3;
+    r.forEach(p=>pos.push(...p)); pos.push(...c);
+    for(let j=0;j<n;j++) idx.push(base+j,base+(j+1)%n,base+n);
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+function add(parent,geo,mat,x=0,y=0,z=0){ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); parent.add(m); return m; }
+// thân: sec = [z, nửaRộng, nửaCao, y, độVuông]
+function loft(p,sec,mat,x=0){
+  const smooth=[];
+  for(let i=0;i<sec.length-1;i++) for(let k=0;k<5;k++){
+    const t=k/5,u=t*t*(3-2*t),a=sec[i],b=sec[i+1];
+    smooth.push([a[0]+(b[0]-a[0])*t,...[1,2,3,4].map(q=>(a[q]??(q==4?2:0))+((b[q]??(q==4?2:0))-(a[q]??(q==4?2:0)))*u)]);
+  }
+  const L=sec[sec.length-1]; smooth.push([L[0],L[1],L[2],L[3]??0,L[4]??2]);
+  return add(p,gridGeo(smooth.map(([z,w,h,y,e])=>{
+    const r=[];for(let j=0;j<40;j++){const a=j/40*Math.PI*2,c=Math.cos(a),s=Math.sin(a);
+      r.push([x+w*Math.sign(c)*Math.abs(c)**(2/e), y+h*Math.sign(s)*Math.abs(s)**(2/e), z]);}
+    return r;})),mat);
+}
+// cánh / đuôi: secs = [[x,y,z_mép_trước, dây_cung, độ_dày_tương_đối], ...]
+function foil(p,secs,mat,side=1){
+  const rings=secs.map((s,i)=>{
+    const a=secs[Math.max(0,i-1)], b=secs[Math.min(secs.length-1,i+1)];
+    let dx=b[0]-a[0],dy=b[1]-a[1]; const l=Math.hypot(dx,dy)||1; const nx=-dy/l,ny=dx/l;
+    const [x,y,z,c,t]=s, r=[], N=14;
+    const th=u=>5*t*c*(.2969*Math.sqrt(u)-.126*u-.3516*u*u+.2843*u**3-.1036*u**4);
+    for(let k=0;k<=N;k++){const u=(1-Math.cos(k/N*Math.PI))/2,h=th(u);r.push([side*(x+nx*h),y+ny*h,z-u*c]);}
+    for(let k=N-1;k>0;k--){const u=(1-Math.cos(k/N*Math.PI))/2,h=th(u);r.push([side*(x-nx*h),y-ny*h,z-u*c]);}
+    return r;});
+  return add(p,gridGeo(rings),mat);
+}
+function both(p,secs,mat){ foil(p,secs,mat,1); foil(p,secs,mat,-1); }
+function nozzle(p,x,y,z,r,len=1.2){
+  const g=new THREE.CylinderGeometry(r*.84,r,len,32,1,true); g.rotateX(-Math.PI/2);
+  add(p,g,M.metal,x,y,z-len/2);
+  add(p,new THREE.CircleGeometry(r*.8,32),M.glow,x,y,z-len*.35);
+  const f=new THREE.ConeGeometry(r*.7,r*5,24,1,true); f.rotateX(-Math.PI/2);
+  const fl=add(p,f,new THREE.MeshBasicMaterial({color:0xff9a50,transparent:true,opacity:.17,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),x,y,z-len-r*2.5);
+  fl.userData.fx=true; glows.push(fl);
+}
+function canopy(p,z,y,len,w,h){ const m=add(p,new THREE.SphereGeometry(1,32,18),M.glass,0,y,z); m.scale.set(w,h,len/2); }
+
+/* ====================== 4 MÁY BAY (đơn vị: mét) ====================== */
+const BUILD = {
+su57(g){
+  makeMats(0x718196,0x3d4a5c);
+  loft(g,[[10.1,.03,.03,.15],[8.8,.5,.4,.15,1.7],[7,.85,.65,.2,1.6],[5,1.25,.8,.2,1.5],[3,2.3,.72,.05,1.4],[0,2.85,.62,0,1.35],[-4,2.75,.55,0,1.35],[-7,2.2,.42,0,1.4],[-8.5,.6,.3,0,1.8],[-10,.12,.1,0]],M.skin);
+  for(const s of [-1,1]){
+    loft(g,[[3.9,.72,.62,-.5,5],[1,.82,.7,-.5,4],[-3,.8,.7,-.35,2.6],[-6,.7,.65,-.2,2],[-8,.6,.58,-.1,2]],M.dark,s*2);
+    add(g,new THREE.BoxGeometry(1.2,1,.08),M.black,s*2,-.5,3.95);
+    nozzle(g,s*2,-.1,-7.9,.58);
+  }
+  both(g,[[1,.25,6.2,3.6,.03],[3,.2,2.9,1.2,.03]],M.dark);
+  both(g,[[2.6,.1,2.6,7.8,.045],[7.05,0,-2.5,1.7,.035]],M.skin);
+  both(g,[[2.5,.02,-5.6,3.4,.035],[5,0,-8.3,1.3,.03]],M.skin);
+  both(g,[[2.2,.45,-3.9,3.5,.045],[3.45,3.05,-6.3,1.3,.035]],M.dark);
+  canopy(g,6.3,.82,4.2,.55,.55);
+  for(const z of [2.6,-2.2]) for(const s of [-1,1]) add(g,new THREE.BoxGeometry(.85,.05,4),M.black,s*.55,-.66,z);
+},
+mig31(g){
+  makeMats(0x8795a5,0x46515f);
+  loft(g,[[11.35,.03,.03,.3],[9.5,.55,.55,.3],[7.5,.82,.85,.3],[4,1,.95,.25,2.3],[0,1.6,.85,.1,3.5],[-5,1.75,.8,0,3.5],[-9,1.55,.72,-.1,3],[-10.3,.9,.45,-.1,2.4]],M.skin);
+  for(const s of [-1,1]){
+    loft(g,[[5.5,.68,.95,-.15,9],[2,.78,.98,-.15,7],[-3,.85,.92,-.15,4],[-7,.83,.83,-.1,2.4],[-10.1,.77,.77,-.1,2]],M.dark,s*1.55);
+    add(g,new THREE.BoxGeometry(1.2,1.72,.08),M.black,s*1.55,-.15,5.56);
+    nozzle(g,s*.9,-.1,-10.1,.76,1.3);
+    add(g,new THREE.BoxGeometry(.06,.9,2.2),M.dark,s*1.3,-1.25,-7.6);
+  }
+  both(g,[[1.9,.62,4.8,4.2,.025],[2.45,.6,1.5,2,.025]],M.skin);
+  both(g,[[2.3,.6,1.8,6.2,.04],[6.75,.2,-2.2,2.3,.035]],M.skin);
+  both(g,[[2.2,-.05,-7.3,3.3,.035],[4.45,-.15,-9.9,1.5,.03]],M.skin);
+  both(g,[[1.55,.7,-5.3,4.2,.045],[2.35,3.95,-8.7,1.6,.035]],M.dark);
+  canopy(g,6.7,1.02,2.5,.55,.6); canopy(g,4.55,1.12,1.7,.5,.42);
+},
+tu160(g){
+  makeMats(0xdde5ec,0xaab6c2);
+  loft(g,[[27,.05,.05,.3],[24.5,1,.95,.3],[21,1.55,1.6,.3],[14,1.75,1.75,.1],[6,2.6,1.75,0,1.8],[-6,2.7,1.65,0,1.8],[-16,1.7,1.45,.2],[-23,.8,.85,.5],[-27,.15,.2,.65]],M.skin);
+  both(g,[[1.4,.1,18.5,29,.035],[3.2,.1,11.5,23,.04],[6,.1,4.5,16.5,.045],[10.2,.1,-1,10.5,.05]],M.skin);
+  for(const s of [-1,1]){
+    loft(g,[[3,1.95,.95,-1.25,7],[-3,2.05,1.1,-1.35,5],[-10,1.95,.95,-1.2,3.5],[-14,1.8,.8,-1,2.6]],M.dark,s*5.6);
+    add(g,new THREE.BoxGeometry(3.6,1.7,.1),M.black,s*5.6,-1.25,3.06);
+    for(const o of [-.88,.88]) nozzle(g,s*5.6+o,-1,-13.9,.78,1.7);
+    // cánh ngoài xoay quanh chốt
+    const piv=new THREE.Group(); piv.position.set(s*9.4,.1,-4); g.add(piv);
+    foil(piv,[[-1.6,0,4.3,8,.055],[0,0,3.7,7.4,.052],[9,.12,.45,4.6,.045],[18.5,.25,-3,2.1,.04]],M.skin,s);
+    piv.userData.s=s; wingPivots.push(piv);
+  }
+  both(g,[[.5,3.4,-19.2,6.6,.04],[6.6,3.55,-24.2,2.3,.035]],M.skin);
+  foil(g,[[0,1,-14.5,11.5,.055],[0,3.4,-18.5,8,.05],[0,9.3,-24,3.2,.04]],M.dark);
+  canopy(g,21.6,1.55,4.4,1.05,.75);
+  for(const z of [6,-6]) add(g,new THREE.BoxGeometry(2,.08,10.5),M.black,0,-1.75,z);
+},
+il76(g){
+  makeMats(0x95a3ae,0x5b6975);
+  loft(g,[[23.3,.2,.2,-.6],[22.2,1.3,1.3,-.35],[19.8,2.2,2.2,0],[16,2.4,2.4,0],[-8,2.4,2.4,0],[-13,2.1,2,.55],[-18,1.35,1.3,1.35],[-23.3,.4,.5,2]],M.skin);
+  both(g,[[0,2.5,5.4,9.5,.085],[2.4,2.45,4.3,8.6,.08],[12,1.95,-.2,5.4,.065],[25.25,1.2,-6.4,2.4,.055]],M.skin);
+  const fair=add(g,new THREE.SphereGeometry(1,32,16),M.skin,0,2.25,.8); fair.scale.set(2.6,.85,6);
+  foil(g,[[0,2.5,-13.5,9.2,.055],[0,9.4,-19.6,4.6,.05]],M.dark);
+  both(g,[[0,9.5,-18.8,5.4,.045],[8.7,9.5,-24,2.3,.04]],M.skin);
+  for(const s of [-1,1]){
+    for(const [x,y,z] of [[6.6,.15,5.3],[11.2,-.1,3.2]]){
+      loft(g,[[z,.98,.98,y],[z-.5,1.1,1.1,y],[z-3.4,1.05,1.05,y],[z-5.4,.72,.72,y]],M.dark,s*x);
+      add(g,new THREE.CircleGeometry(.9,32),M.black,s*x,y,z+.03);
+      add(g,new THREE.ConeGeometry(.3,.55,20).rotateX(Math.PI/2),M.metal,s*x,y,z+.25);
+      add(g,new THREE.BoxGeometry(.28,1.2,3.7),M.skin,s*x,y+1.45,z-2.8);
+      nozzle(g,s*x,y,z-5.35,.66,.7);
+    }
+    loft(g,[[4,.3,.4,-1.8],[2,1.05,1.05,-1.9,2.6],[-4,1.1,1.1,-1.9,2.6],[-7.5,.3,.4,-1.5]],M.dark,s*2.55);
+    for(let i=0;i<9;i++) add(g,new THREE.CircleGeometry(.17,16).rotateY(Math.PI/2),M.glass,s*2.425,.75,13-i*2.4);
+  }
+  const nose=add(g,new THREE.SphereGeometry(1,32,16,0,Math.PI*2,Math.PI*.55,Math.PI*.3),M.glass,0,-.35,20.7); nose.scale.set(1.65,1.75,2.3);
+  add(g,new THREE.CylinderGeometry(1.87,2.25,1,40,1,true,Math.PI-.95,1.9).rotateX(Math.PI/2),M.glass,0,-.04,20.4);
+  const rad=add(g,new THREE.SphereGeometry(1,32,16),M.black,0,-1.75,19.5); rad.scale.set(.95,.65,1.7);
+}
+};
+const SCALE={su57:.82,mig31:.75,tu160:.34,il76:.37};
+const CAM={su57:[18,10,22],mig31:[19,10,23],tu160:[20,13,25],il76:[20,11,25]};
+
+/* ====================== MÔ HÌNH VŨ KHÍ ====================== */
+function weaponModel(kind,aid){
+  const g=new THREE.Group();
+  const mat=std(0xffab6b,.4,.35,{emissive:0xff6a1a,emissiveIntensity:.75});
+  if(kind==='radome'){
+    add(g,new THREE.CylinderGeometry(5.2,5.2,1.3,64),mat,0,3.2,0);
+    for(const x of [-1.5,1.5]){const s=add(g,new THREE.BoxGeometry(.3,4.6,1.6),mat,x,.6,0);s.rotation.z=-x*.12}
+    return g;
+  }
+  const big=aid==='tu160';
+  let L,R; if(kind==='cruise'){L=big?7.2:4.2;R=big?.34:.25}else if(kind==='ballistic'){L=7.3;R=.48}else{L=big?4.7:3.9;R=big?.23:.17}
+  add(g,new THREE.CylinderGeometry(R,R,L*.78,20).rotateX(Math.PI/2),mat);
+  add(g,new THREE.ConeGeometry(R,L*.22,20).rotateX(Math.PI/2),mat,0,0,L*.5);
+  for(let i=0;i<4;i++){const f=add(g,new THREE.BoxGeometry(R*4.6,.04,L*.13),mat,0,0,-L*.33);f.rotation.z=i*Math.PI/4}
+  if(kind==='cruise') add(g,new THREE.BoxGeometry(L*.55,.05,L*.11),mat,0,0,0);
+  return g;
+}
+
+/* ====================== TRẠNG THÁI & UI ====================== */
+let model=null, cur=null, pins=[], ordnance=null, fly=null, xray=false, wire=false, showPins=true, intro=0;
+const $=id=>document.getElementById(id);
+
+function disposeModel(){
+  if(!model) return;
+  pins.forEach(p=>{p.obj.removeFromParent();p.el.remove()}); pins=[];
+  model.traverse(o=>{o.geometry?.dispose();if(o.material)o.material.dispose?.()});
+  scene.remove(model); model=null; ordnance=null; glows=[]; wingPivots=[];
+}
+function applyLook(){
+  for(const [k,m] of Object.entries(M)){
+    m.wireframe=wire;
+    const see=xray&&k!=='glow';
+    m.transparent=see||k==='glow'; m.opacity=see?.2:(k==='glow'?.9:1); m.depthWrite=!see; m.needsUpdate=true;
+  }
+}
+function show(i){
+  cur=DATA[i]; closeModal(); disposeModel();
+  model=new THREE.Group(); BUILD[cur.id](model);
+  model.userData.scale=SCALE[cur.id]; scene.add(model); intro=0; applyLook();
+  cur.weapons.forEach((w,wi)=>w.pts.forEach(p=>{
+    const el=document.createElement('button'); el.className='pin'; el.title=w.name;
+    el.innerHTML=`<i></i><span>${w.name}</span>`;
+    el.addEventListener('pointerdown',e=>e.stopPropagation());
+    el.addEventListener('click',()=>openWeapon(wi));
+    const obj=new CSS2DObject(el); obj.position.set(...p); obj.visible=showPins; model.add(obj);
+    pins.push({obj,el,wi});
+  }));
+  document.querySelectorAll('#nav button').forEach((b,j)=>b.classList.toggle('on',j===i));
+  $('name').textContent=cur.name; $('role').textContent=cur.role; $('desc').textContent=cur.desc;
+  $('holoTag').textContent=`◉ ${cur.brand} // ${cur.code}`;
+  $('specs').innerHTML=['Tốc độ tối đa','Trần bay','Tầm hoạt động','Tải trọng'].map((l,k)=>`<div class="spec"><small>${l}</small><b>${cur.specs[k]}</b></div>`).join('');
+  $('profile').innerHTML=cur.profile.map(([a,b])=>`<div class="kv"><span>${a}</span><span>${b}</span></div>`).join('');
+  $('weapons').innerHTML=cur.weapons.map((w,k)=>`<button class="wp" data-i="${k}"><b>${w.name}</b><small>${w.type}</small></button>`).join('');
+  $('hudL').innerHTML=`MỤC TIÊU: ${cur.id.toUpperCase()}<br>HÃNG: ${cur.brand}`;
+  $('sweepBox').style.display=cur.id==='tu160'?'flex':'none';
+  $('sweep').value=20; $('sweepOut').value='20°';
+  loadPhoto(); resetCam();
+}
+function resetCam(){
+  const k=camera.aspect<1?1.45/Math.max(camera.aspect,.6):1;
+  fly={pos:new THREE.Vector3(...CAM[cur.id]).multiplyScalar(k),target:new THREE.Vector3(0,0,0)};
+}
+function openWeapon(wi){
+  const w=cur.weapons[wi];
+  if(ordnance){ordnance.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.()});ordnance.removeFromParent();ordnance=null}
+  if(w.model){
+    ordnance=new THREE.Group();
+    if(w.model==='radome') ordnance.add(weaponModel('radome')), ordnance.children[0].position.z=-3;
+    else w.pts.forEach(p=>{const m=weaponModel(w.model,cur.id);m.position.set(...p);ordnance.add(m)});
+    model.add(ordnance);
+  }
+  pins.forEach(p=>{p.el.classList.toggle('on',p.wi===wi);p.el.classList.toggle('dim',p.wi!==wi)});
+  document.querySelectorAll('.wp').forEach((b,j)=>b.classList.toggle('on',j===wi));
+  const bar=w.km?Math.min(100,Math.max(3,Math.log10(w.km+1)/Math.log10(5001)*100)):0;
+  $('modalBody').innerHTML=`<h2>${w.name}</h2><div class="type">${w.type}</div>
+   <div class="sec"><h4>TẦM BẮN TỐI ĐA</h4><div class="big" style="font-size:${w.range.length>22?16:22}px">${w.range}</div>${bar?`<div class="bar"><i style="width:${bar}%"></i></div>`:''}</div>
+   <div class="sec"><h4>UY LỰC & ĐẦU ĐẠN</h4><p>${w.warhead}</p></div>
+   <div class="sec"><h4>TỐC ĐỘ</h4><p>${w.speed}</p></div>
+   <div class="sec"><h4>MỤC TIÊU CHÍNH</h4><p>${w.target}</p></div>
+   <div class="sec"><h4>QUY MÔ TÁC CHIẾN / PHẠM VI ẢNH HƯỞNG</h4><p>${w.scope}</p></div>
+   <div class="sec"><h4>VỊ TRÍ MANG</h4><p>${w.mount}</p></div>`;
+  $('modal').classList.add('open'); $('modal').scrollTop=0;
+  controls.autoRotate=false; $('tRotate').classList.remove('on');
+  const c=new THREE.Vector3(); w.pts.forEach(p=>c.add(new THREE.Vector3(...p)));
+  c.divideScalar(w.pts.length).multiplyScalar(SCALE[cur.id]);
+  const below=w.model!=='radome' && cur.id!=='il76';
+  fly={target:c,pos:c.clone().add(new THREE.Vector3(13,below?-7:6,16))};
+}
+function closeModal(){
+  $('modal').classList.remove('open');
+  pins.forEach(p=>p.el.classList.remove('on','dim'));
+  document.querySelectorAll('.wp').forEach(b=>b.classList.remove('on'));
+  if(ordnance){ordnance.removeFromParent();ordnance=null}
+}
+
+$('nav').innerHTML=DATA.map((d,i)=>`<button data-i="${i}">0${i+1} ${d.brand}</button>`).join('');
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};
+$('weapons').onclick=e=>{const b=e.target.closest('.wp');if(!b)return;openWeapon(+b.dataset.i);
+  if(innerWidth<=900) document.querySelector('main').scrollIntoView({behavior:'smooth'})};
+$('closeModal').onclick=closeModal;
+addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+$('tRotate').onclick=e=>e.currentTarget.classList.toggle('on',controls.autoRotate=!controls.autoRotate);
+$('tXray').onclick=e=>{e.currentTarget.classList.toggle('on',xray=!xray);applyLook()};
+$('tWire').onclick=e=>{e.currentTarget.classList.toggle('on',wire=!wire);applyLook()};
+$('tPins').onclick=e=>{e.currentTarget.classList.toggle('on',showPins=!showPins);pins.forEach(p=>p.obj.visible=showPins)};
+$('tReset').onclick=()=>{closeModal();resetCam()};
+$('sweep').oninput=e=>$('sweepOut').value=e.target.value+'°';
+controls.addEventListener('start',()=>fly=null);
+
+/* ====================== ẢNH ĐẠI DIỆN ======================
+   Cách 1: bấm "Thay bằng ảnh từ máy".
+   Cách 2: tạo thư mục images cạnh index.html, đặt: su57.jpg, mig31.jpg, tu160.jpg, il76.jpg */
+const photoMem={};
+function loadPhoto(){
+  const img=$('photo'), d=cur;
+  let saved=photoMem[d.id];
+  try{saved=saved||localStorage.getItem('photo_'+d.id)}catch{}
+  img.onerror=()=>{img.onerror=null;img.src=placeholder(d)};
+  img.src=saved||`images/${d.id}.jpg`;
+}
+$('pickBtn').onclick=()=>$('file').click();
+$('file').onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const id=cur.id, url=URL.createObjectURL(f), im=new Image();
+  im.onload=()=>{
+    const k=Math.min(1,900/Math.max(im.width,im.height)), c=document.createElement('canvas');
+    c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    const data=c.toDataURL('image/jpeg',.82); photoMem[id]=data;
+    try{localStorage.setItem('photo_'+id,data)}catch{}
+    URL.revokeObjectURL(url); loadPhoto();
+  };
+  im.onerror=()=>alert('Không đọc được ảnh này. Hãy thử file JPG hoặc PNG.');
+  im.src=url; e.target.value='';
+};
+$('resetBtn').onclick=()=>{delete photoMem[cur.id];try{localStorage.removeItem('photo_'+cur.id)}catch{};loadPhoto()};
+
+/* ====================== VÒNG LẶP ====================== */
+function resize(){
+  const w=view.clientWidth,h=view.clientHeight;
+  renderer.setSize(w,h);labels.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(view); resize();
+show(0);
+camera.position.copy(fly.pos); fly=null;
+const clock=new THREE.Clock();
+renderer.setAnimationLoop(()=>{
+  const dt=Math.min(clock.getDelta(),.05), t=clock.elapsedTime;
+  if(model){
+    intro=Math.min(1,intro+dt*1.6);
+    const e=1-(1-intro)**3;
+    model.scale.setScalar(model.userData.scale*(.65+.35*e));
+    model.position.y=Math.sin(t*.9)*.15;
+    const back=THREE.MathUtils.degToRad(+$('sweep').value-20);
+    wingPivots.forEach(p=>p.rotation.y=THREE.MathUtils.damp(p.rotation.y,p.userData.s*back,6,dt));
+    glows.forEach((f,i)=>{f.material.opacity=.14+.06*Math.sin(t*9+i);f.visible=!xray&&!wire});
+  }
+  if(fly){
+    const k=1-Math.exp(-4*dt);
+    camera.position.lerp(fly.pos,k);controls.target.lerp(fly.target,k);
+    if(camera.position.distanceTo(fly.pos)<.03)fly=null;
+  }
+  beam.rotation.z=t*.9;
+  controls.update();
+  $('hudR').innerHTML=`CỰ LY QUAN SÁT ${camera.position.distanceTo(controls.target).toFixed(1)}<br>PHƯƠNG VỊ ${String(Math.round((THREE.MathUtils.radToDeg(controls.getAzimuthalAngle())+360)%360)).padStart(3,'0')}°`;
+  renderer.render(scene,camera);labels.render(scene,camera);
+});
+window.__ready=true;
+$('loading').remove();
+</script>
+</body>
+</html>
